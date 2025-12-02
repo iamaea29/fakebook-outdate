@@ -1,4 +1,4 @@
-import { createStore } from 'redux';
+import { configureStore } from '@reduxjs/toolkit';
 import reducers from '../reducers/reducers'
 
 const loadState = () => {
@@ -25,7 +25,10 @@ const saveState = (state) => {
 
 const persistStore = loadState()
 
-const store = createStore(reducers, persistStore, window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__());
+const store = configureStore({
+  reducer: reducers,
+  preloadedState: persistStore
+});
 
 store.subscribe(() => {
   saveState(store.getState())
