@@ -1,42 +1,30 @@
-import React, { Component } from 'react'
+import React from 'react'
 import * as allRoutes from './index'
 import rolesConfig from '../../config/roles'
-import { Route, withRouter } from 'react-router-dom';
-import { Redirect } from 'react-router-dom'
+import { Route, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom'
 
-class PrivateRoute extends Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      allowedRoutes: []
-    }
-  }
+const PrivateRoute = ({ role }) => {
+  const navigate = useNavigate();
+  const [allowedRoutes, setAllowedRoutes] = React.useState([]);
 
-  componentDidMount() {
-    let role = this.props.role
+  React.useEffect(() => {
     if (role) {
-      this.setState({
-        allowedRoutes: rolesConfig[role].routes
-      })
+      setAllowedRoutes(rolesConfig[role].routes);
     } else {
-      this.props.history.push('/login');
+      navigate('/login');
     }
-  }
+  }, [role, navigate]);
 
-  render() {
-    return (
-      <>
-        {this.state.allowedRoutes.map(route =>
-          < Route
-            exact path={route.url}
-            component={allRoutes[route.component]}
-            key={route.url}
-          />
-        )}
-        {this.props.role == "guest" ? <Redirect to='/login' /> : null}
-      </>
-    )
-  }
-}
+  return (
+    <>
+      {allowedRoutes.map(route => {
+        const RouteComponent = allRoutes[route.component];
+        return <Route key={route.url} path={route.url} element={<RouteComponent />} />;
+      })}
+      {role === "guest" ? <Navigate to='/login' /> : null}
+    </>
+  );
+};
 
-export default withRouter(PrivateRoute);
+export default PrivateRoute;
